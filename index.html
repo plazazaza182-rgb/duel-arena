@@ -11,8 +11,19 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans+Condensed:wght@400;500;600;700&family=Oranienbaum&display=swap">
 <link rel="stylesheet" href="/duel-arena/style.css">
 <script type="importmap">{"imports":{"node:crypto":"/duel-arena/crypto.js"}}</script>
-<script type="module" src="/duel-arena/local.js"></script>
-<script type="module" src="/duel-arena/app.js"></script>
+<script type="module">
+// Вставляется в index.html версии для GitHub Pages: сначала все файлы с повторами, потом запуск.
+const app = document.getElementById('app'), ru = (localStorage.lang ?? navigator.language)?.startsWith('ru'), files = ["/duel-arena/app.js","/duel-arena/crypto.js","/duel-arena/duel.js","/duel-arena/i18n.js","/duel-arena/local.js","/duel-arena/ui.js","/duel-arena/server/matches.js","/duel-arena/shared/data/en.js","/duel-arena/shared/data/game.js","/duel-arena/shared/data/ru.js","/duel-arena/shared/engine/bot.js","/duel-arena/shared/engine/duel.js","/duel-arena/shared/engine/rules.js","/duel-arena/shared/engine/unit.js","/duel-arena/shared/kit/h.js","/duel-arena/shared/kit/heroes1.js","/duel-arena/shared/kit/heroes2.js","/duel-arena/shared/kit/heroes3.js","/duel-arena/shared/kit/heroes4.js","/duel-arena/shared/kit/heroes5.js","/duel-arena/shared/kit/heroes6.js","/duel-arena/shared/kit/heroes7.js","/duel-arena/shared/kit/index.js","/duel-arena/shared/kit/items.js"].filter(f => !f.endsWith(ru ? '/en.js' : '/ru.js'));
+const say = s => { app.innerHTML = `<p style="padding:20vh 16px;text-align:center" role="status">${s}</p>`; };
+let done = 0; say(ru ? 'Загрузка…' : 'Loading…');
+async function get(f, left = 5) {
+  try { const r = await fetch(f, { cache: left === 5 ? 'default' : 'reload' }); if (!r.ok) throw r.status; await r.arrayBuffer(); } // повтор мимо кэша: там может лежать старое перенаправление
+  catch (e) { if (!left) throw e; await new Promise(r => setTimeout(r, 400 * (6 - left))); return get(f, left - 1); }
+  say(`${ru ? 'Загрузка' : 'Loading'} ${Math.round(++done / files.length * 100)}%`);
+}
+try { await Promise.all(files.map(f => get(f))); await import('/duel-arena/local.js'); await import('/duel-arena/app.js'); }
+catch (e) { console.error(e); say(`${ru ? 'Не удалось загрузить игру. Проверьте интернет.' : 'The game failed to load. Check your connection.'}<br><br><button onclick="location.reload()">${ru ? 'Повторить' : 'Try again'}</button>`); }
+</script>
 </head>
 <body><header id="top"></header><main id="app"></main><div id="layer"></div><div id="toast" role="status" aria-live="polite"></div></body>
 </html>
